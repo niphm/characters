@@ -243,7 +243,8 @@ for (const [tracker, expected] of [['sorceryUsed', 5], ['level1Used', 4], ['leve
 }
 check(hestia.tracker.includes("sorcerousRestoration: {pool: 'sorceryUsed', used: 'restorationUsed', regain: 2}"), 'Hestia tracker: Short Rest must ask before using Sorcerous Restoration');
 for (const spell of ['Counterspell', 'Fireball']) check(hestia.spells.includes(`spell-name">${spell}<`), `Hestia spellbook: missing ${spell}`);
-check(!hestia.spells.includes('spell-name">Spider Climb<') && !hestia.tracker.includes('Spider Climb'), 'Hestia: Spider Climb was dropped at level 5');
+// The DM restored Spider Climb (2026-12-05) after her level 5 sheet dropped it.
+check(hestia.spells.includes('spell-name">Spider Climb<') && hestia.tracker.includes('<option>Spider Climb</option>'), 'Hestia: Spider Climb must be in her spellbook and Concentration list');
 const srdIds = new Set([...hestia.spells.matchAll(/data-srd-spell="([^"]+)"/g)].map(match => match[1]));
 check(srdIds.size === 12, `Hestia spellbook: expected 12 Wild Magic spell links, found ${srdIds.size}`);
 for (const spell of srdIds) check(hestia.spells.includes(`'${spell}': {`), `Hestia spellbook: no SRD text for ${spell}`);
@@ -259,6 +260,8 @@ for (const [tracker, expected] of [['rageUsed', 3], ['adrenalineUsed', 3], ['hit
 }
 for (const fragment of ['<strong>+3</strong><span>Proficiency</span>', '<strong>40 ft</strong><span>Speed</span>']) check(kenpachi.tracker.includes(fragment), `Kenpachi: missing combat statistic ${fragment}`);
 check(kenpachi.attack.includes('<h2>Extra Attack</h2>'), 'Kenpachi attacks: Extra Attack card is missing');
+// The DM rules his Pistol uses Intelligence (2026-12-05): +3 + proficiency 3.
+check(kenpachi.attack.includes("name:'Pistol',attackBonus:'+6'"), 'Kenpachi attacks: Pistol attack bonus must be +6');
 for (const weapon of ['Pistol', 'Warhammer', 'Javelin']) check(kenpachi.attack.includes(`name:'${weapon}'`), `Kenpachi attacks: missing seeded ${weapon}`);
 check(kenpachi.attack.includes('attackRageEligible'), 'Kenpachi attacks: Rage damage support is missing');
 check(!/miku/i.test(Object.values(kenpachi).join('')), 'Kenpachi: contains a leftover Miku reference');
@@ -300,7 +303,9 @@ check(azrael.tracker.includes('id="channelDivinityModal" aria-hidden="true"') &&
 check(!azrael.tracker.includes('>Cleric Features</h2>'), 'Azrael: Cleric Features card should be removed');
 check(azrael.tracker.indexOf('>Wrath of the Storm</h2>') < azrael.tracker.indexOf('>Channel Divinity</h2>'), 'Azrael: Wrath of the Storm card must appear before Channel Divinity');
 for (const score of ['14', '10', '13', '8', '16', '12']) check(azrael.tracker.includes(`attribute-score">${score}<`), `Azrael: missing ability score ${score}`);
-for (const spell of ['Thaumaturgy', 'Poison Spray', 'Guidance', 'Sacred Flame', 'Resistance', 'Toll the Dead', 'Mending', 'Ray of Sickness', 'Fog Cloud', 'Thunderwave', 'Command', 'Healing Word', 'Cure Wounds', 'Shield of Faith', 'Create or Destroy Water', 'Gust of Wind', 'Aid', 'Hold Person', 'Spiritual Weapon', 'Shatter', 'Spirit Guardians', 'Mass Healing Word', 'Call Lightning', 'Sleet Storm', 'Divine Spark', 'Turn Undead', 'Destructive Wrath', 'Wrath of the Storm (Thunderous Rebuke)']) {
+// The DM restored Perception proficiency and Sanctuary (2026-12-05) after his level 5 sheet dropped them.
+check(azrael.tracker.includes('<div class="ability-save-item proficient"><span>Perception</span><strong>+6</strong>') && azrael.tracker.includes('<strong>16</strong><span>Passive Perception</span>'), 'Azrael: Perception must be proficient (+6, passive 16)');
+for (const spell of ['Thaumaturgy', 'Poison Spray', 'Guidance', 'Sacred Flame', 'Resistance', 'Toll the Dead', 'Mending', 'Ray of Sickness', 'Fog Cloud', 'Thunderwave', 'Sanctuary', 'Command', 'Healing Word', 'Cure Wounds', 'Shield of Faith', 'Create or Destroy Water', 'Gust of Wind', 'Aid', 'Hold Person', 'Spiritual Weapon', 'Shatter', 'Spirit Guardians', 'Mass Healing Word', 'Call Lightning', 'Sleet Storm', 'Divine Spark', 'Turn Undead', 'Destructive Wrath', 'Wrath of the Storm (Thunderous Rebuke)']) {
   check(azrael.spells.includes(`name:'${spell}'`), `Azrael spells: missing ${spell}`);
 }
 check(!/classes:\[[^\]]*'attack'/.test(azrael.spells), 'Azrael spells: spell records must not inherit Attack page card styling');
