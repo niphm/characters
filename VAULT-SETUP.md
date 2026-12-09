@@ -12,6 +12,12 @@ by `.gitignore`.
   iterations and a random salt.
 - Each user record unlocks one character key.
 - The browser retains decrypted content only in memory until the player leaves or closes the page.
+- After unlocking, a question offers Oar Else Crew, the new app on this same site (niphm.github.io/saltmarsh/,
+  repo niphm/saltmarsh). "Stay here" closes it. "New" sends the username and password once to
+  that app's Supabase sign-in (its logins use the same usernames and passwords), leaves the session under
+  `turnwise.v2.handoff` in this site's storage, and opens the new app, which signs in with it and offers to
+  bring this tracker's saved data over. The settings are `NEW_APP` at the top of `vault.js`. Until then the
+  login is held in memory only.
 - GitHub Pages receives ciphertext, not plaintext character HTML.
 
 Because the encrypted files are public, attackers can attempt password guesses offline.

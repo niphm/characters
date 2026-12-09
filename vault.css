@@ -31,6 +31,16 @@ button:disabled{opacity:.55}
 .viewer{display:flex;flex-direction:column;height:calc(100vh - max(24px,env(safe-area-inset-top)) - max(30px,env(safe-area-inset-bottom)));height:calc(100dvh - max(24px,env(safe-area-inset-top)) - max(30px,env(safe-area-inset-bottom)));border:1px solid rgba(107,216,255,.4);border-radius:14px;overflow:hidden;background:var(--panel2);box-shadow:var(--shadow)}
 .viewer[hidden]{display:none}
 iframe{display:block;flex:1;min-height:0;width:100%;border:0;background:#020912}
+/* The choice after unlocking: stay here, or move to Oar Else Crew. */
+.choice{width:min(calc(100vw - 24px),420px);padding:22px 18px 16px;border:2px solid rgba(107,216,255,.55);border-radius:18px;background:linear-gradient(180deg,rgba(2,20,34,.99),rgba(1,9,17,.99));color:var(--ink);text-align:center;box-shadow:0 0 0 1px rgba(0,0,0,.8),0 0 40px rgba(0,138,255,.22)}
+.choice::backdrop{background:rgba(0,4,8,.72)}
+.choice .eyebrow{margin-top:0}
+.choice h2{margin:0;font-size:25px;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 0 #000}
+.choice p{line-height:1.45}
+#choiceText{margin:10px 0 0;color:var(--muted)}
+.choice-buttons{display:grid;gap:10px;margin-top:18px}
+button.secondary{background:rgba(255,255,255,.08)}
+.choice .status{min-height:20px;margin:10px 0 0}
 @media(max-width:430px){
   .login-panel{margin-top:3vh;padding:20px 14px}
   .vault-mark{width:96px;height:96px}

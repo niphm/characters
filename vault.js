@@ -9,9 +9,27 @@
   const status = document.getElementById('status');
   const viewer = document.getElementById('viewer');
   const frame = document.getElementById('characterFrame');
+  const choiceDialog = document.getElementById('choiceDialog');
+  const useNewApp = document.getElementById('useNewApp');
+  const stayHere = document.getElementById('stayHere');
+  const choiceStatus = document.getElementById('choiceStatus');
   let unlockedBundle = null;
   let activeBlobUrl = null;
   let activePage = null;
+
+  // Oar Else Crew, the new app (repo niphm/saltmarsh), is on this same site. Its logins use the same
+  // usernames and passwords as this vault, so the popup's "New" button signs the player in there and leaves
+  // the session under NEW_APP.handoffKey; the new app reads that once, signs in with it and offers to
+  // bring this tracker's saved data over. The key is a publishable key, meant to be in the browser.
+  const NEW_APP = {
+    path: '../saltmarsh/',
+    supabaseUrl: 'https://srrsipmhznzxrrpkfgfk.supabase.co',
+    supabaseKey: 'sb_publishable_RHhZjAsKiuCNEcnMI5_YoA_xgy2EKbc',
+    emailDomain: 'players.invalid',
+    handoffKey: 'turnwise.v2.handoff'
+  };
+  // The login just used, held in memory only until the player picks an app.
+  let pendingLogin = null;
 
   // Wrong usernames and wrong passwords deliberately share one message.
   const MESSAGES = {
@@ -142,6 +160,8 @@
 
   function lockVault() {
     unlockedBundle = null;
+    pendingLogin = null;
+    if (choiceDialog.open) choiceDialog.close();
     activePage = null;
     try {
       frame.contentWindow.location.replace('about:blank');
@@ -159,15 +179,69 @@
     } catch {}
   }
 
+  // After unlocking: stay in this tracker ("Stay here"), or move to Oar Else Crew ("New").
+  function offerNewApp(username, password) {
+    if (typeof choiceDialog.showModal !== 'function') return;
+    pendingLogin = {username: normalizeUsername(username), password};
+    choiceStatus.textContent = '';
+    useNewApp.disabled = false;
+    stayHere.disabled = false;
+    choiceDialog.showModal();
+  }
+
+  // Signs in to Oar Else Crew with the vault login. If that fails (say the passwords differ), the new
+  // app still opens, asks the player to sign in, then offers their saved data.
+  async function signInToNewApp(login) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(`${NEW_APP.supabaseUrl}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: {apikey: NEW_APP.supabaseKey, 'Content-Type': 'application/json'},
+        body: JSON.stringify({email: `${login.username}@${NEW_APP.emailDomain}`, password: login.password}),
+        signal: controller.signal
+      });
+      if (!response.ok) return null;
+      const session = await response.json();
+      return session.access_token && session.refresh_token ? session : null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  useNewApp.addEventListener('click', async () => {
+    const login = pendingLogin;
+    pendingLogin = null;
+    useNewApp.disabled = true;
+    stayHere.disabled = true;
+    choiceStatus.textContent = 'Opening the new app…';
+    const handoff = {from: 'old', at: Date.now()};
+    const session = login ? await signInToNewApp(login) : null;
+    if (session) {
+      handoff.access_token = session.access_token;
+      handoff.refresh_token = session.refresh_token;
+    }
+    try {
+      localStorage.setItem(NEW_APP.handoffKey, JSON.stringify(handoff));
+    } catch {}
+    location.assign(NEW_APP.path);
+  });
+  stayHere.addEventListener('click', () => choiceDialog.close());
+  // Closing by any route (Stay here, Escape) forgets the login.
+  choiceDialog.addEventListener('close', () => {
+    pendingLogin = null;
+  });
+
   loginForm.addEventListener('submit', async event => {
     event.preventDefault();
     loginButton.disabled = true;
     status.textContent = 'Unlocking…';
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
     try {
-      unlockedBundle = await unlock(
-        document.getElementById('username').value,
-        document.getElementById('password').value
-      );
+      unlockedBundle = await unlock(username, password);
       loginPanel.hidden = true;
       viewer.hidden = false;
       status.textContent = '';
@@ -175,6 +249,7 @@
       history.replaceState({vaultPage: entry}, '');
       showPage(entry);
       requestPersistentStorage();
+      offerNewApp(username, password);
     } catch (error) {
       status.textContent = error instanceof VaultError ? error.message : MESSAGES.credentials;
     } finally {
