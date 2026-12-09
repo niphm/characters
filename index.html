@@ -31,13 +31,24 @@
       </form>
 
       <p class="status" id="status" role="status" aria-live="polite"></p>
-      <p class="privacy-note">Your password is used only in this browser and is never stored or transmitted.</p>
+      <p class="privacy-note">Your password is used only in this browser and is never stored. If you choose the new app after unlocking, it is sent once to sign you in there.</p>
     </section>
 
     <section class="viewer" id="viewer" hidden>
       <iframe id="characterFrame" title="Unlocked character page" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox" allow="web-share"></iframe>
     </section>
   </main>
+
+  <dialog class="choice" id="choiceDialog" aria-labelledby="choiceTitle" aria-describedby="choiceText">
+    <p class="eyebrow">New for the crew</p>
+    <h2 id="choiceTitle">Try the new app?</h2>
+    <p id="choiceText">Your character has a new app, built for the table. Your saved stats come with you, and you can come back here any time.</p>
+    <div class="choice-buttons">
+      <button type="button" id="useNewApp">New</button>
+      <button type="button" id="stayHere" class="secondary">Stay here</button>
+    </div>
+    <p class="status" id="choiceStatus" role="status" aria-live="polite"></p>
+  </dialog>
   <script src="vault.js" defer></script>
 </body>
 </html>
